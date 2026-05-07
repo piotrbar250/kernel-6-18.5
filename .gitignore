@@ -183,3 +183,10 @@ sphinx_*/
 
 # Rust analyzer configuration
 /rust-project.json
+
+/z2_bidder_tests
+
+/task.txt
+/run-nographic.sh
+/run.sh
+*.qcow2
