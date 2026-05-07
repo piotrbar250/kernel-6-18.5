@@ -378,6 +378,8 @@ asmlinkage long sys_file_getattr(int dfd, const char __user *filename,
 asmlinkage long sys_file_setattr(int dfd, const char __user *filename,
 				 struct file_attr __user *attr, size_t usize,
 				 unsigned int at_flags);
+asmlinkage long sys_pay_signed(size_t sequence_number, int payee, size_t amount, char __user *signature);
+asmlinkage long sys_set_payments_hmac_key(char __user *key, unsigned char len);
 asmlinkage long sys_getcwd(char __user *buf, unsigned long size);
 asmlinkage long sys_eventfd2(unsigned int count, int flags);
 asmlinkage long sys_epoll_create1(int flags);

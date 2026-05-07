@@ -858,8 +858,13 @@ __SYSCALL(__NR_file_getattr, sys_file_getattr)
 #define __NR_file_setattr 469
 __SYSCALL(__NR_file_setattr, sys_file_setattr)
 
+#define __NR_pay_signed 470
+__SYSCALL(__NR_pay_signed, sys_pay_signed)
+#define __NR_set_payments_hmac_key 471
+__SYSCALL(__NR_set_payments_hmac_key, sys_set_payments_hmac_key)
+
 #undef __NR_syscalls
-#define __NR_syscalls 470
+#define __NR_syscalls 472
 
 /*
  * 32 bit systems traditionally used different

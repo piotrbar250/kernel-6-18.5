@@ -23793,6 +23793,8 @@ int bpf_check_attach_target(struct bpf_verifier_log *log,
 	case BPF_LSM_CGROUP:
 	case BPF_TRACE_FENTRY:
 	case BPF_TRACE_FEXIT:
+	case BPF_CREATE_BID:
+	case BPF_UPDATE_BID:
 		if (!btf_type_is_func(t)) {
 			bpf_log(log, "attach_btf_id %u is not a function\n",
 				btf_id);
@@ -23868,6 +23870,10 @@ int bpf_check_attach_target(struct bpf_verifier_log *log,
 				 * Only some of them are sleepable.
 				 */
 				if (bpf_lsm_is_sleepable_hook(btf_id))
+					ret = 0;
+				break;
+			case BPF_PROG_TYPE_BIDDER:
+				if (prog->expected_attach_type == BPF_CREATE_BID)
 					ret = 0;
 				break;
 			default:
@@ -23964,6 +23970,12 @@ static bool can_be_sleepable(struct bpf_prog *prog)
 			return false;
 		}
 	}
+
+	if (prog->type == BPF_PROG_TYPE_BIDDER) {
+		if (prog->expected_attach_type == BPF_CREATE_BID)
+			return true;
+	}
+
 	return prog->type == BPF_PROG_TYPE_LSM ||
 	       prog->type == BPF_PROG_TYPE_KPROBE /* only for uprobes */ ||
 	       prog->type == BPF_PROG_TYPE_STRUCT_OPS;
@@ -23997,7 +24009,8 @@ static int check_attach_btf_id(struct bpf_verifier_env *env)
 
 	if (prog->type != BPF_PROG_TYPE_TRACING &&
 	    prog->type != BPF_PROG_TYPE_LSM &&
-	    prog->type != BPF_PROG_TYPE_EXT)
+	    prog->type != BPF_PROG_TYPE_EXT &&
+	    prog->type != BPF_PROG_TYPE_BIDDER)
 		return 0;
 
 	ret = bpf_check_attach_target(&env->log, prog, tgt_prog, btf_id, &tgt_info);

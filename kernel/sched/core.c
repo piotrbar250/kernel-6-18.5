@@ -70,6 +70,8 @@
 #include <linux/workqueue_api.h>
 #include <linux/livepatch_sched.h>
 
+#include <linux/bidding.h>
+
 #ifdef CONFIG_PREEMPT_DYNAMIC
 # ifdef CONFIG_GENERIC_IRQ_ENTRY
 #  include <linux/irq-entry-common.h>
@@ -2089,6 +2091,9 @@ void enqueue_task(struct rq *rq, struct task_struct *p, int flags)
 	 * in ->enqueue_task().
 	 */
 	uclamp_rq_inc(rq, p, flags);
+
+	if (p->current_bid)
+		bpf_update_bid(p);
 
 	p->sched_class->enqueue_task(rq, p, flags);
 
@@ -4686,6 +4691,11 @@ int sched_fork(u64 clone_flags, struct task_struct *p)
 	 */
 	p->__state = TASK_NEW;
 
+	spin_lock_init(&p->bidding_lock);
+	p->current_bid = NULL;
+	p->currency = 0;
+	p->last_sequence_number = 0;
+	
 	/*
 	 * Make sure we do not leak PI boosting priority to the child.
 	 */

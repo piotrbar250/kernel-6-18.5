@@ -63,4 +63,6 @@
 # include "ext_idle.c"
 #endif
 
+# include "bidding.c"
+
 #include "syscalls.c"

@@ -87,6 +87,7 @@ struct task_delay_info;
 struct task_group;
 struct task_struct;
 struct user_event_mm;
+struct bid_info;
 
 #include <linux/sched/ext.h>
 
@@ -1656,6 +1657,12 @@ struct task_struct {
 #ifdef CONFIG_UNWIND_USER
 	struct unwind_task_info		unwind_info;
 #endif
+
+	/* CPU bidding data */
+	spinlock_t 					bidding_lock;
+	struct bid_info 			*current_bid;
+	size_t 						currency;
+	size_t 						last_sequence_number;
 
 	/* CPU-specific state of this task: */
 	struct thread_struct		thread;
